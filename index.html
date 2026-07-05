@@ -1,0 +1,1778 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+    <title>Spin & Win - Premium</title>
+    
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700;800;900&display=swap');
+        
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Poppins', sans-serif;
+        }
+        
+        html, body {
+            background: #f0f2f8;
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: flex-start;
+            padding: 10px;
+            overflow-x: hidden !important;
+            overflow-y: auto !important;
+            width: 100%;
+            max-width: 100vw;
+        }
+        
+        .app-container {
+            max-width: 420px;
+            width: 100%;
+            background: #ffffff;
+            border-radius: 32px;
+            padding: 16px 14px 20px;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.06);
+            border: 1px solid #eef0f4;
+            min-height: 95vh;
+            position: relative;
+            z-index: 1;
+            overflow: visible;
+            margin: 0 auto;
+            overflow-x: hidden !important;
+        }
+        
+        .screen {
+            display: none;
+            flex-direction: column;
+            gap: 12px;
+            animation: fadeUp 0.5s cubic-bezier(0.4, 0, 0.2, 1);
+            position: relative;
+            z-index: 2;
+            overflow: visible;
+            width: 100%;
+            overflow-x: hidden !important;
+        }
+        .screen.active {
+            display: flex;
+        }
+        
+        @keyframes fadeUp {
+            0% { opacity: 0; transform: translateY(20px) scale(0.98); }
+            100% { opacity: 1; transform: translateY(0) scale(1); }
+        }
+        @keyframes pulse {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.05); }
+        }
+        @keyframes spinGlow {
+            0%, 100% { box-shadow: 0 0 20px rgba(246, 176, 38, 0.2); }
+            50% { box-shadow: 0 0 50px rgba(246, 176, 38, 0.4); }
+        }
+        
+        /* ===== HEADER ===== */
+        .app-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding-bottom: 10px;
+            border-bottom: 1px solid #f0f2f5;
+        }
+        .app-header .logo-text {
+            font-size: 1.3rem;
+            font-weight: 800;
+            color: #1a2332;
+        }
+        .app-header .logo-text span {
+            color: #f6b026;
+        }
+        .app-header .header-actions {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        .wallet-icon {
+            background: #f6b026;
+            padding: 8px 14px;
+            border-radius: 12px;
+            color: #fff;
+            font-weight: 700;
+            font-size: 0.85rem;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            transition: all 0.3s ease;
+            border: none;
+        }
+        .wallet-icon:active {
+            transform: scale(0.95);
+        }
+        .settings-icon {
+            background: #f0f2f5;
+            border: none;
+            width: 38px;
+            height: 38px;
+            border-radius: 12px;
+            font-size: 1.2rem;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        .settings-icon:active {
+            transform: scale(0.95);
+            background: #e5e8ef;
+        }
+        
+        /* ===== LOGIN SCREEN ===== */
+        #loginScreen {
+            justify-content: center;
+            align-items: center;
+            min-height: 85vh;
+            text-align: center;
+            padding: 20px 0;
+        }
+        #loginScreen .logo-big {
+            font-size: 5rem;
+            margin-bottom: 2px;
+            animation: pulse 2s ease-in-out infinite;
+        }
+        #loginScreen h1 {
+            color: #1a2332;
+            font-size: 2.6rem;
+            font-weight: 800;
+        }
+        #loginScreen h1 span {
+            color: #f6b026;
+        }
+        #loginScreen .subtitle {
+            color: #7a8a9e;
+            margin-bottom: 24px;
+            font-size: 0.95rem;
+        }
+        #loginScreen input {
+            width: 92%;
+            padding: 14px 18px;
+            border-radius: 14px;
+            border: 2px solid #eef0f4;
+            background: #f8f9fb;
+            color: #1a2332;
+            font-size: 1rem;
+            margin: 6px 0;
+            transition: 0.3s;
+        }
+        #loginScreen input:focus {
+            outline: none;
+            border-color: #f6b026;
+            background: #fff;
+            box-shadow: 0 0 0 4px rgba(246, 176, 38, 0.08);
+        }
+        #loginScreen input::placeholder {
+            color: #aab3c5;
+        }
+        .btn {
+            background: linear-gradient(135deg, #f6b026, #f59e0b);
+            border: none;
+            padding: 14px 30px;
+            border-radius: 14px;
+            font-weight: 700;
+            font-size: 1rem;
+            color: #fff;
+            cursor: pointer;
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            width: 92%;
+            margin: 5px auto;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+        }
+        .btn:active {
+            transform: scale(0.95);
+        }
+        .btn:disabled {
+            opacity: 0.5;
+            pointer-events: none;
+        }
+        .btn-secondary {
+            background: #f0f2f5;
+            color: #1a2332;
+        }
+        .btn-secondary:active {
+            background: #e5e8ef;
+        }
+        .error-msg, .success-msg {
+            width: 92%;
+            padding: 12px 16px;
+            border-radius: 12px;
+            font-size: 0.85rem;
+            display: none;
+        }
+        .error-msg {
+            color: #ff3b30;
+            background: #fff5f5;
+            border: 1px solid #ffcdcd;
+        }
+        .error-msg.show { display: block; }
+        .success-msg {
+            color: #34c759;
+            background: #f0fff4;
+            border: 1px solid #b8f0c0;
+        }
+        .success-msg.show { display: block; }
+
+        /* ===== MAIN GAME ===== */
+        .game-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 4px 0 10px;
+            border-bottom: 1px solid #f0f2f5;
+            flex-wrap: nowrap;
+            gap: 4px;
+        }
+        .game-header .user-info {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        .game-header .user-avatar {
+            width: 44px;
+            height: 44px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, #f6b026, #f59e0b);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 700;
+            color: #fff;
+            font-size: 1.2rem;
+            flex-shrink: 0;
+        }
+        .game-header .username {
+            font-size: 0.9rem;
+            color: #1a2332;
+            font-weight: 600;
+        }
+        
+        /* ===== SPINNER WHEEL (3D Style) ===== */
+        .wheel-wrapper {
+            position: relative;
+            margin: 5px auto;
+            width: 100%;
+            max-width: 360px;
+            aspect-ratio: 1/1;
+        }
+        .wheel-wrapper canvas {
+            width: 100% !important;
+            height: 100% !important;
+            display: block;
+            border-radius: 50%;
+            box-shadow: 0 8px 40px rgba(0,0,0,0.06);
+            background: #f8f9fb;
+            border: 4px solid #eef0f4;
+            transition: all 0.3s ease;
+        }
+        .spin-btn {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            background: radial-gradient(circle at 30% 30%, #f6b026, #d48b0c);
+            border: 4px solid #fff;
+            border-radius: 50%;
+            width: 80px;
+            height: 80px;
+            font-weight: 800;
+            font-size: 1rem;
+            color: #fff;
+            box-shadow: 0 4px 30px rgba(246, 176, 38, 0.3);
+            cursor: pointer;
+            transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            z-index: 10;
+            letter-spacing: 1px;
+            text-transform: uppercase;
+        }
+        .spin-btn:active {
+            transform: translate(-50%, -50%) scale(0.92);
+        }
+        .spin-btn:disabled {
+            opacity: 0.5;
+            transform: translate(-50%, -50%) scale(0.95);
+        }
+        .spin-btn.locked {
+            background: #e8ecf1;
+            color: #7a8a9e;
+            box-shadow: none;
+        }
+        .spin-btn:not(.locked) {
+            animation: spinGlow 2s ease-in-out infinite;
+        }
+
+        .spin-info {
+            text-align: center;
+            color: #7a8a9e;
+            font-size: 0.85rem;
+            margin: 2px 0;
+        }
+        .spin-info span {
+            color: #f6b026;
+            font-weight: 700;
+        }
+
+        .tab-bar {
+            display: flex;
+            justify-content: space-around;
+            background: #f8f9fb;
+            border-radius: 16px;
+            padding: 4px;
+            margin-top: 8px;
+            border: 1px solid #eef0f4;
+        }
+        .tab-btn {
+            background: transparent;
+            border: none;
+            color: #7a8a9e;
+            font-weight: 600;
+            padding: 10px 12px;
+            border-radius: 12px;
+            font-size: 0.75rem;
+            flex: 1;
+            transition: all 0.3s ease;
+            cursor: pointer;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+        .tab-btn.active {
+            background: #f6b026;
+            color: #fff;
+            box-shadow: 0 2px 20px rgba(246, 176, 38, 0.2);
+        }
+
+        .card {
+            background: #f8f9fb;
+            border-radius: 16px;
+            padding: 16px;
+            border: 1px solid #eef0f4;
+            margin: 4px 0;
+        }
+        .card h3 {
+            color: #1a2332;
+            margin-bottom: 10px;
+            font-size: 1rem;
+        }
+        .upi-input {
+            display: flex;
+            gap: 8px;
+            flex-wrap: wrap;
+            align-items: center;
+        }
+        .upi-input input {
+            flex: 1;
+            padding: 12px 16px;
+            border-radius: 12px;
+            border: 2px solid #eef0f4;
+            background: #fff;
+            color: #1a2332;
+            min-width: 120px;
+            font-size: 0.95rem;
+            transition: all 0.3s ease;
+        }
+        .upi-input input:focus {
+            outline: none;
+            border-color: #f6b026;
+            box-shadow: 0 0 0 4px rgba(246, 176, 38, 0.05);
+        }
+        .upi-input input::placeholder {
+            color: #aab3c5;
+        }
+        .upi-input .btn {
+            padding: 12px 20px;
+            font-size: 0.85rem;
+            width: auto;
+        }
+
+        .qr-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 14px;
+            margin: 8px 0;
+        }
+        .qr-card {
+            background: #fff;
+            border-radius: 16px;
+            padding: 14px 10px;
+            text-align: center;
+            border: 2px solid #eef0f4;
+            transition: all 0.3s ease;
+            cursor: pointer;
+        }
+        .qr-card:active {
+            transform: scale(0.95);
+            border-color: #f6b026;
+        }
+        .qr-card img {
+            width: 120px;
+            height: 120px;
+            object-fit: contain;
+            border-radius: 12px;
+            background: #fff;
+            padding: 6px;
+            margin: 0 auto;
+            display: block;
+        }
+        .qr-card .amount-label {
+            display: block;
+            color: #1a2332;
+            font-weight: 700;
+            margin-top: 6px;
+            font-size: 1rem;
+        }
+        .qr-card .qr-desc {
+            color: #aab3c5;
+            font-size: 0.7rem;
+        }
+
+        .withdraw-history {
+            color: #7a8a9e;
+            font-size: 0.85rem;
+            margin-top: 8px;
+        }
+
+        /* ===== WALLET PAGE ===== */
+        #walletPage {
+            display: none;
+            flex-direction: column;
+            gap: 12px;
+            padding: 10px 0;
+            min-height: 80vh;
+        }
+        #walletPage.active {
+            display: flex;
+        }
+        .wallet-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        .wallet-header h2 {
+            color: #1a2332;
+            font-size: 1.4rem;
+        }
+        .back-btn {
+            background: #f8f9fb;
+            border: 1px solid #eef0f4;
+            color: #1a2332;
+            padding: 8px 16px;
+            border-radius: 12px;
+            font-size: 0.9rem;
+            cursor: pointer;
+            font-weight: 600;
+            transition: all 0.3s ease;
+        }
+        .back-btn:active {
+            transform: scale(0.95);
+        }
+        .wallet-balance {
+            background: linear-gradient(135deg, #f6b026, #f59e0b);
+            padding: 24px;
+            border-radius: 20px;
+            text-align: center;
+            color: #fff;
+        }
+        .wallet-balance .amount {
+            font-size: 3rem;
+            font-weight: 900;
+        }
+        .wallet-balance .label {
+            font-size: 0.9rem;
+            opacity: 0.9;
+        }
+        .wallet-warning {
+            color: #ff3b30;
+            font-size: 0.8rem;
+            text-align: center;
+            padding: 6px;
+            background: #fff5f5;
+            border-radius: 10px;
+            border: 1px solid #ffcdcd;
+        }
+
+        /* ===== SETTINGS PAGE ===== */
+        #settingsPage {
+            display: none;
+            flex-direction: column;
+            gap: 12px;
+            padding: 10px 0;
+            min-height: 80vh;
+        }
+        #settingsPage.active {
+            display: flex;
+        }
+        .settings-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        .settings-header h2 {
+            color: #1a2332;
+            font-size: 1.4rem;
+        }
+        .settings-item {
+            background: #f8f9fb;
+            border-radius: 14px;
+            padding: 14px 18px;
+            border: 1px solid #eef0f4;
+            display: flex;
+            align-items: center;
+            gap: 14px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+        .settings-item:active {
+            transform: scale(0.97);
+            background: #f0f2f5;
+        }
+        .settings-item .icon {
+            font-size: 1.5rem;
+            width: 40px;
+            text-align: center;
+        }
+        .settings-item .info {
+            flex: 1;
+        }
+        .settings-item .info .title {
+            font-weight: 600;
+            color: #1a2332;
+            font-size: 0.95rem;
+        }
+        .settings-item .info .desc {
+            color: #7a8a9e;
+            font-size: 0.8rem;
+        }
+        .settings-item .arrow {
+            color: #aab3c5;
+            font-size: 1.2rem;
+        }
+        .settings-divider {
+            height: 1px;
+            background: #eef0f4;
+            margin: 4px 0;
+        }
+        .settings-logout {
+            background: #fff5f5;
+            border-color: #ffcdcd;
+        }
+        .settings-logout .info .title {
+            color: #ff3b30;
+        }
+        .settings-logout:active {
+            background: #ffe8e8;
+        }
+
+        /* ===== QR FULL PAGE ===== */
+        #qrFullPage {
+            display: none;
+            flex-direction: column;
+            gap: 16px;
+            padding: 20px 10px;
+            min-height: 85vh;
+            align-items: center;
+            justify-content: center;
+        }
+        #qrFullPage.active {
+            display: flex;
+        }
+        .qr-full-box {
+            background: #fff;
+            border-radius: 24px;
+            padding: 30px;
+            text-align: center;
+            border: 2px solid #eef0f4;
+            max-width: 380px;
+            width: 100%;
+            box-shadow: 0 8px 30px rgba(0,0,0,0.04);
+        }
+        .qr-full-box img {
+            width: 280px;
+            height: 280px;
+            object-fit: contain;
+            border-radius: 16px;
+            background: #fff;
+            padding: 12px;
+            border: 2px solid #eef0f4;
+            margin: 0 auto;
+            display: block;
+        }
+        .qr-full-box .amount-big {
+            font-size: 2rem;
+            font-weight: 800;
+            color: #1a2332;
+            margin: 12px 0 4px;
+        }
+        .qr-full-box .qr-desc-big {
+            color: #7a8a9e;
+            font-size: 0.9rem;
+        }
+        .qr-full-box .btn {
+            width: auto;
+            padding: 12px 30px;
+            margin-top: 12px;
+        }
+        .qr-close-btn {
+            background: #f8f9fb;
+            border: 1px solid #eef0f4;
+            padding: 12px 30px;
+            border-radius: 14px;
+            font-weight: 600;
+            font-size: 1rem;
+            color: #1a2332;
+            cursor: pointer;
+            width: 92%;
+            max-width: 380px;
+            transition: all 0.3s ease;
+        }
+        .qr-close-btn:active {
+            transform: scale(0.95);
+        }
+
+        /* ===== REWARD POPUP ===== */
+        .reward-popup {
+            position: fixed;
+            top: 0; left: 0; width: 100%; height: 100%;
+            background: rgba(0,0,0,0.5);
+            backdrop-filter: blur(10px);
+            display: none;
+            justify-content: center;
+            align-items: center;
+            z-index: 999;
+            animation: fadeUp 0.4s ease;
+        }
+        .reward-popup.show {
+            display: flex;
+        }
+        .reward-box {
+            background: #fff;
+            padding: 40px 30px;
+            border-radius: 28px;
+            text-align: center;
+            max-width: 320px;
+            width: 90%;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.15);
+        }
+        .reward-box h2 {
+            color: #1a2332;
+            font-size: 2rem;
+        }
+        .reward-box p {
+            color: #7a8a9e;
+            font-size: 1.1rem;
+            margin: 12px 0;
+        }
+        .reward-box .big-reward {
+            font-size: 3.5rem;
+            color: #f6b026;
+            font-weight: 900;
+        }
+        .reward-box .btn {
+            width: auto;
+            padding: 12px 30px;
+            font-size: 1rem;
+        }
+
+        ::-webkit-scrollbar { width: 3px; }
+        ::-webkit-scrollbar-track { background: #f0f2f5; }
+        ::-webkit-scrollbar-thumb { background: #f6b026; border-radius: 10px; }
+
+        @media (max-width: 380px) {
+            .qr-card img { width: 100px; height: 100px; }
+            .qr-full-box img { width: 220px; height: 220px; }
+            .wallet-balance .amount { font-size: 2.2rem; }
+            .spin-btn { width: 64px; height: 64px; font-size: 0.85rem; }
+            .game-header .username { max-width: 60px; font-size: 0.75rem; }
+            .wallet-icon { font-size: 0.7rem; padding: 6px 10px; }
+            .settings-icon { width: 34px; height: 34px; font-size: 1rem; }
+            .tab-btn { font-size: 0.6rem; padding: 8px 4px; }
+        }
+    </style>
+</head>
+<body>
+
+<div class="app-container" id="app">
+    
+    <!-- ===== LOGIN SCREEN ===== -->
+    <div class="screen active" id="loginScreen">
+        <div class="logo-big">🎰</div>
+        <h1>Spin & <span>Win</span></h1>
+        <p class="subtitle">Login to start earning</p>
+        <div class="error-msg" id="loginError"></div>
+        <div class="success-msg" id="loginSuccess"></div>
+        
+        <input type="text" id="loginUsername" placeholder="Username" />
+        <input type="password" id="loginPassword" placeholder="Password" />
+        
+        <button class="btn" id="loginBtn">Login</button>
+        <button class="btn btn-secondary" id="signupBtn">Create Account</button>
+        
+        <div style="color:#aab3c5; font-size:0.65rem; margin-top:8px;">
+            🔒 One account per device | 🎯 First spin ₹2 | 👑 GOD at 21 spins
+        </div>
+    </div>
+
+    <!-- ===== MAIN GAME SCREEN ===== -->
+    <div class="screen" id="gameScreen">
+        <!-- Header -->
+        <div class="app-header">
+            <div class="logo-text">Spin & <span>Win</span></div>
+            <div class="header-actions">
+                <button class="wallet-icon" id="walletBtn">💰 <span id="headerBalance">₹0</span></button>
+                <button class="settings-icon" id="settingsBtn">⚙️</button>
+            </div>
+        </div>
+
+        <!-- User Info -->
+        <div class="game-header">
+            <div class="user-info">
+                <div class="user-avatar" id="userAvatar">👤</div>
+                <span class="username" id="displayUser">User</span>
+            </div>
+            <button class="logout-btn" id="logoutBtn" style="background:#ff3b30; color:#fff; border:none; padding:4px 12px; border-radius:10px; font-size:0.7rem; font-weight:600; cursor:pointer;">Logout</button>
+        </div>
+
+        <!-- Spinner -->
+        <div class="wheel-wrapper">
+            <canvas id="wheelCanvas" width="500" height="500"></canvas>
+            <button class="spin-btn" id="spinBtn">SPIN</button>
+        </div>
+        <div class="spin-info">🔄 Spins: <span id="spinCountDisplay">0</span> | 🎯 Free spins: <span id="freeSpinsDisplay">1</span></div>
+
+        <!-- Tabs -->
+        <div class="tab-bar">
+            <button class="tab-btn active" data-tab="gameTab">🎡 Spin</button>
+            <button class="tab-btn" data-tab="withdrawTab">💸 Withdraw</button>
+            <button class="tab-btn" data-tab="addMoneyTab">➕ Add</button>
+        </div>
+
+        <div id="gameTab" style="display:none;"></div>
+
+        <!-- WITHDRAW TAB -->
+        <div id="withdrawTab" style="display:none;" class="card">
+            <h3>💸 Withdraw Winnings</h3>
+            <div class="upi-input">
+                <input type="text" id="upiInput" placeholder="Your UPI ID" />
+                <button class="btn" id="withdrawBtn">Withdraw</button>
+            </div>
+            <div style="margin-top:10px; color:#7a8a9e;">
+                Available: ₹<span id="withdrawBalance">0</span>
+            </div>
+            <div class="wallet-warning" id="withdrawWarning">⚠️ You can withdraw up to your current balance</div>
+            <div class="withdraw-history" id="withdrawHistory">History: </div>
+        </div>
+
+        <!-- ADD MONEY TAB -->
+        <div id="addMoneyTab" style="display:none;" class="card">
+            <h3>➕ Add Money</h3>
+            <p style="color:#7a8a9e; font-size:0.8rem; margin-bottom:8px;">Tap on QR code to view full size & redeem key</p>
+            <div class="qr-grid" id="qrGrid">
+                <div class="qr-card" data-amount="10" data-img="https://i.postimg.cc/0KPR4ZrY/upi-1783226466581.png">
+                    <img src="https://i.postimg.cc/0KPR4ZrY/upi-1783226466581.png" alt="₹10 QR" />
+                    <span class="amount-label">₹10</span>
+                    <span class="qr-desc">Tap to redeem</span>
+                </div>
+                <div class="qr-card" data-amount="20" data-img="https://i.postimg.cc/qtcdx9v6/upi-1783226754729.png">
+                    <img src="https://i.postimg.cc/qtcdx9v6/upi-1783226754729.png" alt="₹20 QR" />
+                    <span class="amount-label">₹20</span>
+                    <span class="qr-desc">Tap to redeem</span>
+                </div>
+                <div class="qr-card" data-amount="40" data-img="https://i.postimg.cc/cKBVnwFC/upi-1783227127498.png">
+                    <img src="https://i.postimg.cc/cKBVnwFC/upi-1783227127498.png" alt="₹40 QR" />
+                    <span class="amount-label">₹40</span>
+                    <span class="qr-desc">Tap to redeem</span>
+                </div>
+                <div class="qr-card" data-amount="50" data-img="https://i.postimg.cc/WF4fqKDB/upi-1783227269667.png">
+                    <img src="https://i.postimg.cc/WF4fqKDB/upi-1783227269667.png" alt="₹50 QR" />
+                    <span class="amount-label">₹50</span>
+                    <span class="qr-desc">Tap to redeem</span>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ===== WALLET PAGE ===== -->
+    <div class="screen" id="walletPage">
+        <div class="wallet-header">
+            <h2>💰 Wallet</h2>
+            <button class="back-btn" id="walletBackBtn">← Back</button>
+        </div>
+        <div class="wallet-balance">
+            <div class="label">Available Balance</div>
+            <div class="amount" id="walletBalanceAmount">₹0</div>
+        </div>
+        
+        <div class="card">
+            <h3>💸 Withdraw</h3>
+            <div class="wallet-warning" style="margin-bottom:8px;">⚠️ You can withdraw up to ₹<span id="walletMaxWithdraw">0</span></div>
+            <div class="upi-input">
+                <input type="text" id="walletUpiInput" placeholder="Your UPI ID" />
+                <button class="btn" id="walletWithdrawBtn">Withdraw</button>
+            </div>
+        </div>
+
+        <div class="card">
+            <h3>📱 Add Money</h3>
+            <div class="qr-grid">
+                <div class="qr-card" data-amount="10" data-img="https://i.postimg.cc/0KPR4ZrY/upi-1783226466581.png">
+                    <img src="https://i.postimg.cc/0KPR4ZrY/upi-1783226466581.png" alt="₹10" />
+                    <span class="amount-label">₹10</span>
+                </div>
+                <div class="qr-card" data-amount="20" data-img="https://i.postimg.cc/qtcdx9v6/upi-1783226754729.png">
+                    <img src="https://i.postimg.cc/qtcdx9v6/upi-1783226754729.png" alt="₹20" />
+                    <span class="amount-label">₹20</span>
+                </div>
+                <div class="qr-card" data-amount="40" data-img="https://i.postimg.cc/cKBVnwFC/upi-1783227127498.png">
+                    <img src="https://i.postimg.cc/cKBVnwFC/upi-1783227127498.png" alt="₹40" />
+                    <span class="amount-label">₹40</span>
+                </div>
+                <div class="qr-card" data-amount="50" data-img="https://i.postimg.cc/WF4fqKDB/upi-1783227269667.png">
+                    <img src="https://i.postimg.cc/WF4fqKDB/upi-1783227269667.png" alt="₹50" />
+                    <span class="amount-label">₹50</span>
+                </div>
+            </div>
+        </div>
+
+        <div class="card">
+            <h3>📜 Withdraw History</h3>
+            <div id="walletHistory" style="color:#7a8a9e; font-size:0.85rem;">No history yet</div>
+        </div>
+    </div>
+
+    <!-- ===== SETTINGS PAGE ===== -->
+    <div class="screen" id="settingsPage">
+        <div class="settings-header">
+            <h2>⚙️ Settings</h2>
+            <button class="back-btn" id="settingsBackBtn">← Back</button>
+        </div>
+
+        <div class="settings-item">
+            <div class="icon">👤</div>
+            <div class="info">
+                <div class="title">About</div>
+                <div class="desc">App version 2.0</div>
+            </div>
+            <div class="arrow">›</div>
+        </div>
+
+        <div class="settings-item">
+            <div class="icon">👑</div>
+            <div class="info">
+                <div class="title">Founder</div>
+                <div class="desc">Suraj Kumar</div>
+            </div>
+            <div class="arrow">›</div>
+        </div>
+
+        <div class="settings-item">
+            <div class="icon">💡</div>
+            <div class="info">
+                <div class="title">GOD's Team</div>
+                <div class="desc" id="settingsGodCode">Not claimed yet</div>
+            </div>
+            <div class="arrow">›</div>
+        </div>
+
+        <div class="settings-divider"></div>
+
+        <div class="settings-item settings-logout" id="settingsLogoutBtn">
+            <div class="icon">🚪</div>
+            <div class="info">
+                <div class="title">Logout</div>
+                <div class="desc">Sign out from your account</div>
+            </div>
+            <div class="arrow">›</div>
+        </div>
+    </div>
+
+    <!-- ===== QR FULL PAGE ===== -->
+    <div class="screen" id="qrFullPage">
+        <div class="qr-full-box">
+            <img id="qrFullImage" src="" alt="QR Code" />
+            <div class="amount-big" id="qrFullAmount">₹0</div>
+            <div class="qr-desc-big">Scan QR & enter key below</div>
+            <div style="margin-top:12px;">
+                <input type="text" id="qrFullKeyInput" placeholder="Enter your key" style="width:100%; padding:12px; border-radius:12px; border:2px solid #eef0f4; background:#f8f9fb; color:#1a2332; font-size:0.95rem; text-align:center; text-transform:uppercase;" />
+                <button class="btn" id="qrFullRedeemBtn" style="width:100%; margin-top:8px;">💰 Redeem Key</button>
+            </div>
+            <button class="btn btn-secondary" id="qrFullCloseBtn" style="margin-top:8px;">Close</button>
+        </div>
+    </div>
+
+    <!-- ===== REWARD POPUP ===== -->
+    <div class="reward-popup" id="rewardPopup">
+        <div class="reward-box">
+            <h2 id="rewardTitle">🎉 You Won!</h2>
+            <p class="big-reward" id="rewardAmount">₹0</p>
+            <p id="rewardLabel" style="color:#7a8a9e;">Amazing!</p>
+            <button class="btn" id="rewardCloseBtn">Awesome!</button>
+        </div>
+    </div>
+</div>
+
+<script>
+    // ============================================================
+    // 🔒 ENCRYPTED KEYS
+    // ============================================================
+    
+    const segments = [
+        { label: '₹1',   value: 1,   type: 'cash' },
+        { label: '₹2',   value: 2,   type: 'cash' },
+        { label: '₹5',   value: 5,   type: 'cash' },
+        { label: '₹10',  value: 10,  type: 'cash' },
+        { label: '₹100', value: 100, type: 'fake' },
+        { label: '₹500', value: 500, type: 'fake' },
+        { label: 'GOD',  value: 0,   type: 'code', code: 'ititit' },
+        { label: '₹2',   value: 2,   type: 'cash' },
+    ];
+
+    const ENCRYPTED_KEYS = {
+        '10A1B2C3D4E5': 10, '10F6G7H8I9J0': 10, '10K1L2M3N4O5': 10,
+        '10P6Q7R8S9T0': 10, '10U1V2W3X4Y5': 10, '10Z6A7B8C9D0': 10,
+        '10E1F2G3H4I5': 10, '10J6K7L8M9N0': 10, '10O1P2Q3R4S5': 10,
+        '10T6U7V8W9X0': 10, '10Y1Z2A3B4C5': 10, '10D6E7F8G9H0': 10,
+        '10I1J2K3L4M5': 10, '10N6O7P8Q9R0': 10, '10S1T2U3V4W5': 10,
+        '10X6Y7Z8A9B0': 10, '10C1D2E3F4G5': 10, '10H6I7J8K9L0': 10,
+        '10M1N2O3P4Q5': 10, '10R6S7T8U9V0': 10, '10W1X2Y3Z4A5': 10,
+        '10B6C7D8E9F0': 10, '10G1H2I3J4K5': 10, '10L6M7N8O9P0': 10,
+        '10Q1R2S3T4U5': 10, '10V6W7X8Y9Z0': 10,
+        '20U1V2W3X4Y5': 20, '20Z6A7B8C9D0': 20, '20E1F2G3H4I5': 20,
+        '20J6K7L8M9N0': 20, '20O1P2Q3R4S5': 20, '20T6U7V8W9X0': 20,
+        '20Y1Z2A3B4C5': 20, '20D6E7F8G9H0': 20, '20I1J2K3L4M5': 20,
+        '20N6O7P8Q9R0': 20, '20S1T2U3V4W5': 20, '20X6Y7Z8A9B0': 20,
+        '20C1D2E3F4G5': 20, '20H6I7J8K9L0': 20, '20M1N2O3P4Q5': 20,
+        '20R6S7T8U9V0': 20, '20W1X2Y3Z4A5': 20, '20B6C7D8E9F0': 20,
+        '20G1H2I3J4K5': 20, '20L6M7N8O9P0': 20, '20Q1R2S3T4U5': 20,
+        '20V6W7X8Y9Z0': 20,
+        '40O1P2Q3R4S5': 40, '40T6U7V8W9X0': 40, '40Y1Z2A3B4C5': 40,
+        '40D6E7F8G9H0': 40, '40I1J2K3L4M5': 40, '40N6O7P8Q9R0': 40,
+        '40S1T2U3V4W5': 40, '40X6Y7Z8A9B0': 40, '40C1D2E3F4G5': 40,
+        '40H6I7J8K9L0': 40, '40M1N2O3P4Q5': 40, '40R6S7T8U9V0': 40,
+        '40W1X2Y3Z4A5': 40, '40B6C7D8E9F0': 40, '40G1H2I3J4K5': 40,
+        '40L6M7N8O9P0': 40, '40Q1R2S3T4U5': 40, '40V6W7X8Y9Z0': 40,
+        '50I1J2K3L4M5': 50, '50N6O7P8Q9R0': 50, '50S1T2U3V4W5': 50,
+        '50X6Y7Z8A9B0': 50, '50C1D2E3F4G5': 50, '50H6I7J8K9L0': 50,
+        '50M1N2O3P4Q5': 50, '50R6S7T8U9V0': 50, '50W1X2Y3Z4A5': 50,
+        '50B6C7D8E9F0': 50, '50G1H2I3J4K5': 50, '50L6M7N8O9P0': 50,
+        '50Q1R2S3T4U5': 50, '50V6W7X8Y9Z0': 50
+    };
+
+    // ============================================================
+    // 🔐 ENCRYPTION
+    // ============================================================
+    function ultraEncrypt(data) {
+        let result = data;
+        const keys = ['SPIN2026', 'SECURE#@!', 'GODMODE'];
+        for (let k of keys) {
+            let temp = '';
+            for (let i = 0; i < result.length; i++) {
+                temp += String.fromCharCode(result.charCodeAt(i) ^ k.charCodeAt(i % k.length));
+            }
+            result = btoa(temp);
+        }
+        return result;
+    }
+
+    function ultraDecrypt(encoded) {
+        try {
+            let result = encoded;
+            const keys = ['SPIN2026', 'SECURE#@!', 'GODMODE'];
+            for (let k of keys.reverse()) {
+                const temp = atob(result);
+                let decrypted = '';
+                for (let i = 0; i < temp.length; i++) {
+                    decrypted += String.fromCharCode(temp.charCodeAt(i) ^ k.charCodeAt(i % k.length));
+                }
+                result = decrypted;
+            }
+            return result;
+        } catch {
+            return null;
+        }
+    }
+
+    function validateKey(key) {
+        for (let storedKey in ENCRYPTED_KEYS) {
+            if (key === storedKey) return ENCRYPTED_KEYS[storedKey];
+        }
+        return null;
+    }
+
+    function isKeyUsed(key) {
+        const usedKeys = secureGet('used_keys') || {};
+        return !!usedKeys[key];
+    }
+
+    function markKeyUsed(key, username) {
+        const usedKeys = secureGet('used_keys') || {};
+        usedKeys[key] = username;
+        secureSet('used_keys', usedKeys);
+    }
+
+    // ============================================================
+    // 🔒 SECURE SYSTEM
+    // ============================================================
+    const USERS_KEY = 'spin_users_secure';
+    const SESSION_KEY = 'spin_session_secure';
+
+    function secureSet(key, data) {
+        const encrypted = ultraEncrypt(JSON.stringify(data));
+        localStorage.setItem(key, encrypted);
+    }
+
+    function secureGet(key) {
+        try {
+            const encrypted = localStorage.getItem(key);
+            if (!encrypted) return null;
+            const decrypted = ultraDecrypt(encrypted);
+            return decrypted ? JSON.parse(decrypted) : null;
+        } catch {
+            return null;
+        }
+    }
+
+    // ============================================================
+    // DEVICE ID
+    // ============================================================
+    function getDeviceId() {
+        let deviceId = localStorage.getItem('spin_device_id');
+        if (!deviceId) {
+            deviceId = 'DEV_' + Date.now().toString(36) + '_' + Math.random().toString(36).substring(2, 8);
+            localStorage.setItem('spin_device_id', deviceId);
+        }
+        return deviceId;
+    }
+
+    const deviceId = getDeviceId();
+
+    // ============================================================
+    // GAME STATE
+    // ============================================================
+    let currentUser = null;
+    let userBalance = 0;
+    let spinCount = 0;
+    let freeSpins = 1;
+    let isSpinning = false;
+    let selectedQRAmount = 0;
+    let selectedQRImage = '';
+    let godCodeClaimed = false;
+
+    // ============================================================
+    // USER MANAGEMENT
+    // ============================================================
+    function getUsers() {
+        return secureGet(USERS_KEY) || {};
+    }
+
+    function saveUsers(users) {
+        secureSet(USERS_KEY, users);
+    }
+
+    function getDeviceMapping() {
+        return secureGet('device_mapping') || {};
+    }
+
+    function saveDeviceMapping(mapping) {
+        secureSet('device_mapping', mapping);
+    }
+
+    function getSession() {
+        return secureGet(SESSION_KEY);
+    }
+
+    function saveSession(username) {
+        secureSet(SESSION_KEY, { username, deviceId, time: Date.now() });
+    }
+
+    function clearSession() {
+        localStorage.removeItem(SESSION_KEY);
+    }
+
+    function isDeviceRegistered(username) {
+        const mapping = getDeviceMapping();
+        if (mapping[deviceId] && mapping[deviceId] !== username) return true;
+        return false;
+    }
+
+    function registerDevice(username) {
+        const mapping = getDeviceMapping();
+        mapping[deviceId] = username;
+        saveDeviceMapping(mapping);
+    }
+
+    // ============================================================
+    // DOM REFS
+    // ============================================================
+    const loginScreen = document.getElementById('loginScreen');
+    const gameScreen = document.getElementById('gameScreen');
+    const walletPage = document.getElementById('walletPage');
+    const settingsPage = document.getElementById('settingsPage');
+    const qrFullPage = document.getElementById('qrFullPage');
+    const loginUsername = document.getElementById('loginUsername');
+    const loginPassword = document.getElementById('loginPassword');
+    const loginBtn = document.getElementById('loginBtn');
+    const signupBtn = document.getElementById('signupBtn');
+    const loginError = document.getElementById('loginError');
+    const loginSuccess = document.getElementById('loginSuccess');
+    const displayUser = document.getElementById('displayUser');
+    const userAvatar = document.getElementById('userAvatar');
+    const headerBalance = document.getElementById('headerBalance');
+    const spinBtn = document.getElementById('spinBtn');
+    const spinCountDisplay = document.getElementById('spinCountDisplay');
+    const freeSpinsDisplay = document.getElementById('freeSpinsDisplay');
+    const withdrawBalance = document.getElementById('withdrawBalance');
+    const upiInput = document.getElementById('upiInput');
+    const withdrawBtn = document.getElementById('withdrawBtn');
+    const withdrawHistory = document.getElementById('withdrawHistory');
+    const walletBtn = document.getElementById('walletBtn');
+    const walletBackBtn = document.getElementById('walletBackBtn');
+    const walletBalanceAmount = document.getElementById('walletBalanceAmount');
+    const walletMaxWithdraw = document.getElementById('walletMaxWithdraw');
+    const walletUpiInput = document.getElementById('walletUpiInput');
+    const walletWithdrawBtn = document.getElementById('walletWithdrawBtn');
+    const walletHistory = document.getElementById('walletHistory');
+    const settingsBtn = document.getElementById('settingsBtn');
+    const settingsBackBtn = document.getElementById('settingsBackBtn');
+    const settingsGodCode = document.getElementById('settingsGodCode');
+    const settingsLogoutBtn = document.getElementById('settingsLogoutBtn');
+    const rewardPopup = document.getElementById('rewardPopup');
+    const rewardAmount = document.getElementById('rewardAmount');
+    const rewardLabel = document.getElementById('rewardLabel');
+    const rewardTitle = document.getElementById('rewardTitle');
+    const rewardCloseBtn = document.getElementById('rewardCloseBtn');
+    const logoutBtn = document.getElementById('logoutBtn');
+    const qrFullImage = document.getElementById('qrFullImage');
+    const qrFullAmount = document.getElementById('qrFullAmount');
+    const qrFullKeyInput = document.getElementById('qrFullKeyInput');
+    const qrFullRedeemBtn = document.getElementById('qrFullRedeemBtn');
+    const qrFullCloseBtn = document.getElementById('qrFullCloseBtn');
+
+    // ============================================================
+    // WHEEL CANVAS
+    // ============================================================
+    const wheelCanvas = document.getElementById('wheelCanvas');
+    const wctx = wheelCanvas.getContext('2d');
+    let currentAngle = 0;
+    const colors = ['#f6b026', '#f59e0b', '#fbbf24', '#34c759', '#ff6b6b', '#845ef7', '#ffd700', '#f6b026'];
+
+    function drawWheel(rotation) {
+        const w = wheelCanvas.width, h = wheelCanvas.height;
+        const cx = w/2, cy = h/2, radius = Math.min(w,h)*0.42;
+        wctx.clearRect(0,0,w,h);
+        const count = segments.length;
+        const arc = (2 * Math.PI) / count;
+        for (let i=0; i<count; i++) {
+            const start = i * arc + rotation;
+            const end = start + arc;
+            wctx.beginPath();
+            wctx.moveTo(cx, cy);
+            wctx.arc(cx, cy, radius, start, end);
+            wctx.closePath();
+            wctx.fillStyle = colors[i % colors.length];
+            wctx.fill();
+            wctx.strokeStyle = '#fff';
+            wctx.lineWidth = 2;
+            wctx.stroke();
+            const mid = start + arc/2;
+            const tx = cx + Math.cos(mid) * radius * 0.7;
+            const ty = cy + Math.sin(mid) * radius * 0.7;
+            wctx.fillStyle = '#1a2332';
+            wctx.font = 'bold 15px Poppins, sans-serif';
+            wctx.textAlign = 'center';
+            wctx.textBaseline = 'middle';
+            wctx.shadowColor = 'rgba(255,255,255,0.5)';
+            wctx.shadowBlur = 4;
+            wctx.fillText(segments[i].label, tx, ty);
+            wctx.shadowBlur = 0;
+        }
+        wctx.beginPath();
+        wctx.arc(cx, cy, 16, 0, 2*Math.PI);
+        wctx.fillStyle = '#f6b026';
+        wctx.fill();
+        wctx.strokeStyle = '#fff';
+        wctx.lineWidth = 3;
+        wctx.stroke();
+    }
+    drawWheel(0);
+
+    // ============================================================
+    // UI HELPERS
+    // ============================================================
+    function showError(msg) {
+        loginError.textContent = msg;
+        loginError.classList.add('show');
+        loginSuccess.classList.remove('show');
+        setTimeout(() => loginError.classList.remove('show'), 5000);
+    }
+
+    function showSuccess(msg) {
+        loginSuccess.textContent = msg;
+        loginSuccess.classList.add('show');
+        loginError.classList.remove('show');
+        setTimeout(() => loginSuccess.classList.remove('show'), 5000);
+    }
+
+    function updateBalanceUI() {
+        const bal = '₹' + userBalance;
+        headerBalance.textContent = bal;
+        withdrawBalance.textContent = userBalance;
+        walletBalanceAmount.textContent = bal;
+        walletMaxWithdraw.textContent = userBalance;
+        
+        if (freeSpins <= 0) {
+            spinBtn.classList.add('locked');
+            spinBtn.textContent = '₹5';
+        } else {
+            spinBtn.classList.remove('locked');
+            spinBtn.textContent = 'SPIN';
+        }
+    }
+
+    function updateSettingsInfo() {
+        if (currentUser) {
+            const users = getUsers();
+            if (users[currentUser] && users[currentUser].godCode) {
+                settingsGodCode.textContent = '👑 ' + users[currentUser].godCode;
+            } else {
+                settingsGodCode.textContent = 'Not claimed yet';
+            }
+        }
+    }
+
+    // ============================================================
+    // QR FULL PAGE
+    // ============================================================
+    function openQRFull(amount, imgSrc) {
+        selectedQRAmount = amount;
+        selectedQRImage = imgSrc;
+        qrFullImage.src = imgSrc;
+        qrFullAmount.textContent = '₹' + amount;
+        qrFullKeyInput.value = '';
+        qrFullKeyInput.placeholder = 'Enter key for ₹' + amount;
+        
+        document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+        qrFullPage.classList.add('active');
+    }
+
+    qrFullCloseBtn.addEventListener('click', () => {
+        qrFullPage.classList.remove('active');
+        gameScreen.classList.add('active');
+    });
+
+    qrFullRedeemBtn.addEventListener('click', () => {
+        const key = qrFullKeyInput.value.trim().toUpperCase();
+        if (!key) { alert('Enter a key first.'); return; }
+        if (!currentUser) { alert('Please login first.'); return; }
+        
+        const amount = validateKey(key);
+        if (amount === null) { alert('❌ Invalid key.'); return; }
+        if (isKeyUsed(key)) { alert('❌ Key already used.'); return; }
+        if (amount !== selectedQRAmount) {
+            alert(`❌ This key is for ₹${amount}, not ₹${selectedQRAmount}.`);
+            return;
+        }
+        
+        const users = getUsers();
+        if (!users[currentUser]) return;
+        
+        userBalance += amount;
+        users[currentUser].balance = userBalance;
+        saveUsers(users);
+        updateBalanceUI();
+        markKeyUsed(key, currentUser);
+        
+        alert(`✅ ₹${amount} added to your balance!`);
+        qrFullKeyInput.value = '';
+        qrFullPage.classList.remove('active');
+        gameScreen.classList.add('active');
+    });
+
+    // ============================================================
+    // QR CLICK HANDLERS
+    // ============================================================
+    document.querySelectorAll('.qr-card').forEach(card => {
+        card.addEventListener('click', () => {
+            const amount = parseInt(card.dataset.amount);
+            const img = card.dataset.img;
+            openQRFull(amount, img);
+        });
+    });
+
+    // ============================================================
+    // AUTH FUNCTIONS
+    // ============================================================
+    function loginUser(username) {
+        if (isDeviceRegistered(username)) {
+            showError('⚠️ This device already has an account!');
+            return false;
+        }
+        
+        const users = getUsers();
+        if (!users[username]) {
+            users[username] = {
+                password: loginPassword.value,
+                balance: 0,
+                spins: 0,
+                freeSpins: 1,
+                godCode: '',
+                godCodeClaimed: false,
+                withdrawals: [],
+                deviceId: deviceId,
+                created: Date.now()
+            };
+            saveUsers(users);
+            registerDevice(username);
+        } else {
+            if (users[username].deviceId && users[username].deviceId !== deviceId) {
+                showError('⚠️ This account is registered on another device!');
+                return false;
+            }
+            if (!users[username].deviceId) {
+                users[username].deviceId = deviceId;
+                saveUsers(users);
+                registerDevice(username);
+            }
+        }
+        
+        currentUser = username;
+        userBalance = users[username].balance || 0;
+        spinCount = users[username].spins || 0;
+        freeSpins = users[username].freeSpins !== undefined ? users[username].freeSpins : 1;
+        godCodeClaimed = users[username].godCodeClaimed || false;
+        
+        saveSession(username);
+        enterGame();
+        showSuccess('Welcome ' + username + '!');
+        return true;
+    }
+
+    function enterGame() {
+        loginScreen.classList.remove('active');
+        gameScreen.classList.add('active');
+        walletPage.classList.remove('active');
+        settingsPage.classList.remove('active');
+        qrFullPage.classList.remove('active');
+        
+        const name = currentUser;
+        displayUser.textContent = name.length > 12 ? name.substring(0, 12) + '...' : name;
+        userAvatar.textContent = name.charAt(0).toUpperCase();
+        
+        spinCountDisplay.textContent = spinCount;
+        freeSpinsDisplay.textContent = freeSpins;
+        updateBalanceUI();
+        loadWithdrawHistory();
+        updateSettingsInfo();
+        
+        document.querySelector('.tab-btn[data-tab="gameTab"]').click();
+    }
+
+    // ============================================================
+    // LOGIN / SIGNUP
+    // ============================================================
+    loginBtn.addEventListener('click', () => {
+        const username = loginUsername.value.trim();
+        const pass = loginPassword.value.trim();
+        
+        if (!username) { showError('Please enter username'); return; }
+        if (!pass) { showError('Please enter password'); return; }
+        
+        const users = getUsers();
+        if (!users[username]) {
+            showError('User not found. Create new account.');
+            return;
+        }
+        if (users[username].password !== pass) {
+            showError('Wrong password!');
+            return;
+        }
+        loginUser(username);
+    });
+
+    signupBtn.addEventListener('click', () => {
+        const username = loginUsername.value.trim();
+        const pass = loginPassword.value.trim();
+        
+        if (!username) { showError('Please enter username'); return; }
+        if (username.length < 3) { showError('Username must be at least 3 characters'); return; }
+        if (!pass) { showError('Please enter password'); return; }
+        if (pass.length < 4) { showError('Password must be at least 4 characters'); return; }
+        
+        const mapping = getDeviceMapping();
+        if (mapping[deviceId]) {
+            showError('⚠️ This device already has an account!');
+            return;
+        }
+        
+        const users = getUsers();
+        if (users[username]) {
+            showError('Username already exists!');
+            return;
+        }
+        
+        users[username] = {
+            password: pass,
+            balance: 0,
+            spins: 0,
+            freeSpins: 1,
+            godCode: '',
+            godCodeClaimed: false,
+            withdrawals: [],
+            deviceId: deviceId,
+            created: Date.now()
+        };
+        saveUsers(users);
+        registerDevice(username);
+        loginUser(username);
+        showSuccess('Account created!');
+    });
+
+    // ============================================================
+    // LOGOUT
+    // ============================================================
+    function performLogout() {
+        clearSession();
+        currentUser = null;
+        userBalance = 0;
+        spinCount = 0;
+        freeSpins = 1;
+        gameScreen.classList.remove('active');
+        walletPage.classList.remove('active');
+        settingsPage.classList.remove('active');
+        qrFullPage.classList.remove('active');
+        loginScreen.classList.add('active');
+        loginUsername.value = '';
+        loginPassword.value = '';
+        updateBalanceUI();
+        spinCountDisplay.textContent = '0';
+        freeSpinsDisplay.textContent = '1';
+    }
+
+    logoutBtn.addEventListener('click', performLogout);
+    settingsLogoutBtn.addEventListener('click', performLogout);
+
+    // ============================================================
+    // LOAD DATA
+    // ============================================================
+    function loadWithdrawHistory() {
+        const users = getUsers();
+        if (!currentUser || !users[currentUser]) return;
+        const data = users[currentUser];
+        const withdrawals = data.withdrawals || [];
+        
+        if (withdrawals.length === 0) {
+            withdrawHistory.textContent = 'History: No withdrawals yet';
+            walletHistory.textContent = 'No history yet';
+        } else {
+            const list = withdrawals.map(w => `₹${w.amount} - ${w.upi}`).join(', ');
+            withdrawHistory.textContent = 'History: ' + list;
+            walletHistory.innerHTML = withdrawals.map(w => 
+                `₹${w.amount} - ${w.upi} (${new Date(w.time).toLocaleDateString()})`
+            ).join('<br>');
+        }
+    }
+
+    // ============================================================
+    // SPIN LOGIC
+    // ============================================================
+    function getSpinResult() {
+        const idx = spinCount;
+        let reward;
+        
+        if (idx === 0) {
+            reward = { value: 2, type: 'cash', label: '₹2' };
+            return reward;
+        }
+        
+        if (idx === 20 && !godCodeClaimed) {
+            reward = { value: 0, type: 'code', code: '👑 GOD: ititit', label: 'GOD', isGod: true };
+            godCodeClaimed = true;
+            const users = getUsers();
+            if (users[currentUser]) {
+                users[currentUser].godCodeClaimed = true;
+                users[currentUser].godCode = 'ititit';
+                saveUsers(users);
+                updateSettingsInfo();
+            }
+            return reward;
+        }
+        
+        if (idx >= 35 && idx <= 40) {
+            const fakeRewards = [
+                { value: 100, type: 'fake', label: '🎯 ₹100 (Bonus!)' },
+                { value: 500, type: 'fake', label: '🎯 ₹500 (Jackpot!)' }
+            ];
+            return fakeRewards[Math.floor(Math.random() * fakeRewards.length)];
+        }
+        
+        const r = Math.random();
+        if (r < 0.02) reward = { value: 50, type: 'cash', label: '₹50' };
+        else if (r < 0.07) reward = { value: 20, type: 'cash', label: '₹20' };
+        else if (r < 0.15) reward = { value: 10, type: 'cash', label: '₹10' };
+        else if (r < 0.30) reward = { value: 5, type: 'cash', label: '₹5' };
+        else if (r < 0.50) reward = { value: 2, type: 'cash', label: '₹2' };
+        else if (r < 0.70) reward = { value: 1, type: 'cash', label: '₹1' };
+        else reward = { value: 0, type: 'no_win', label: 'Try Again!' };
+        
+        return reward;
+    }
+
+    function performSpin() {
+        if (isSpinning) return;
+        if (!currentUser) { alert('Please login first.'); return; }
+        
+        if (freeSpins <= 0 && userBalance < 5) {
+            alert('⚠️ No free spins left!\nAdd ₹5 to continue playing.');
+            return;
+        }
+        
+        if (freeSpins <= 0) {
+            userBalance -= 5;
+            const users = getUsers();
+            if (users[currentUser]) {
+                users[currentUser].balance = userBalance;
+                saveUsers(users);
+            }
+            updateBalanceUI();
+        } else {
+            freeSpins = 0;
+            const users = getUsers();
+            if (users[currentUser]) {
+                users[currentUser].freeSpins = 0;
+                saveUsers(users);
+            }
+            freeSpinsDisplay.textContent = '0';
+        }
+        
+        isSpinning = true;
+        spinBtn.disabled = true;
+
+        const spins = 8 + Math.floor(Math.random() * 8);
+        const totalAngle = spins * 2 * Math.PI + Math.random() * 2 * Math.PI;
+        const targetAngle = currentAngle + totalAngle;
+        const duration = 3000 + Math.random() * 1500;
+        const startAngle = currentAngle;
+        const startTime = performance.now();
+
+        function animate(now) {
+            const elapsed = now - startTime;
+            const progress = Math.min(elapsed / duration, 1);
+            const eased = 1 - Math.pow(1 - progress, 3);
+            const angle = startAngle + totalAngle * eased;
+            currentAngle = angle;
+            drawWheel(angle);
+            if (progress < 1) {
+                requestAnimationFrame(animate);
+            } else {
+                currentAngle = angle;
+                drawWheel(angle);
+                const reward = getSpinResult();
+                spinCount++;
+                spinCountDisplay.textContent = spinCount;
+
+                let rewardMsg = '';
+                
+                if (reward.type === 'cash') {
+                    if (reward.value > 0) {
+                        userBalance += reward.value;
+                        updateBalanceUI();
+                        rewardMsg = `₹${reward.value}`;
+                        const users = getUsers();
+                        if (users[currentUser]) {
+                            users[currentUser].balance = userBalance;
+                            users[currentUser].spins = spinCount;
+                            saveUsers(users);
+                        }
+                        rewardTitle.textContent = '🎉 You Won!';
+                        rewardLabel.textContent = `💰 ₹${reward.value} added to balance!`;
+                    } else {
+                        rewardMsg = '😅 No win this time';
+                        rewardTitle.textContent = '🤞 Almost!';
+                        rewardLabel.textContent = 'Try again next spin!';
+                    }
+                } else if (reward.type === 'code') {
+                    rewardMsg = `👑 ${reward.code}`;
+                    rewardTitle.textContent = '👑 GOD\'s Team!';
+                    rewardLabel.textContent = '🎯 You got the special GOD code!';
+                    const users = getUsers();
+                    if (users[currentUser]) {
+                        users[currentUser].godCode = 'ititit';
+                        saveUsers(users);
+                        updateSettingsInfo();
+                    }
+                } else if (reward.type === 'fake') {
+                    rewardMsg = `${reward.label}`;
+                    rewardTitle.textContent = '🎯 Bonus!';
+                    rewardLabel.textContent = '💫 Special bonus reward!';
+                } else if (reward.type === 'no_win') {
+                    rewardMsg = '😅 Try Again!';
+                    rewardTitle.textContent = '🤞 Better Luck Next Time!';
+                    rewardLabel.textContent = 'Keep spinning to win!';
+                }
+                
+                rewardAmount.textContent = rewardMsg;
+                rewardPopup.classList.add('show');
+
+                isSpinning = false;
+                spinBtn.disabled = false;
+            }
+        }
+        requestAnimationFrame(animate);
+    }
+
+    // ============================================================
+    // WITHDRAW
+    // ============================================================
+    function processWithdraw(upi, amount) {
+        if (amount > userBalance) {
+            alert('❌ You cannot withdraw more than your current balance!');
+            return;
+        }
+        if (amount <= 0) {
+            alert('❌ Enter a valid amount!');
+            return;
+        }
+        
+        const users = getUsers();
+        if (!users[currentUser]) return;
+        
+        users[currentUser].balance = userBalance - amount;
+        if (!users[currentUser].withdrawals) users[currentUser].withdrawals = [];
+        users[currentUser].withdrawals.push({ upi, amount, time: Date.now() });
+        saveUsers(users);
+        
+        userBalance = users[currentUser].balance;
+        updateBalanceUI();
+        loadWithdrawHistory();
+        
+        const msg = `💰 Withdraw Request\nUser: ${currentUser}\nUPI: ${upi}\nAmount: ₹${amount}`;
+        fetch(`https://api.telegram.org/bot8785811426:AAGLbfZ-yP2I5LsnjqOOLvP34zvpZ3d6WAQ/sendMessage?chat_id=7842607759&text=${encodeURIComponent(msg)}`)
+            .catch(() => {});
+        
+        alert(`✅ ₹${amount} withdrawal request sent!`);
+    }
+
+    withdrawBtn.addEventListener('click', () => {
+        if (!currentUser) { alert('Login first'); return; }
+        const upi = upiInput.value.trim();
+        if (!upi) { alert('Enter UPI ID'); return; }
+        if (userBalance <= 0) { alert('No balance to withdraw'); return; }
+        processWithdraw(upi, userBalance);
+    });
+
+    walletWithdrawBtn.addEventListener('click', () => {
+        if (!currentUser) { alert('Login first'); return; }
+        const upi = walletUpiInput.value.trim();
+        if (!upi) { alert('Enter UPI ID'); return; }
+        if (userBalance <= 0) { alert('No balance to withdraw'); return; }
+        processWithdraw(upi, userBalance);
+        walletUpiInput.value = '';
+    });
+
+    // ============================================================
+    // WALLET & SETTINGS NAVIGATION
+    // ============================================================
+    walletBtn.addEventListener('click', () => {
+        gameScreen.classList.remove('active');
+        walletPage.classList.add('active');
+        updateBalanceUI();
+        loadWithdrawHistory();
+    });
+
+    walletBackBtn.addEventListener('click', () => {
+        walletPage.classList.remove('active');
+        gameScreen.classList.add('active');
+    });
+
+    settingsBtn.addEventListener('click', () => {
+        gameScreen.classList.remove('active');
+        settingsPage.classList.add('active');
+        updateSettingsInfo();
+    });
+
+    settingsBackBtn.addEventListener('click', () => {
+        settingsPage.classList.remove('active');
+        gameScreen.classList.add('active');
+    });
+
+    // ============================================================
+    // TAB SWITCHING
+    // ============================================================
+    document.querySelectorAll('.tab-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+            document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+            btn.classList.add('active');
+            const tabId = btn.dataset.tab;
+            
+            document.querySelectorAll('#gameScreen .card, #gameScreen #gameTab, #gameScreen #withdrawTab, #gameScreen #addMoneyTab')
+                .forEach(el => el.style.display = 'none');
+            
+            if (tabId === 'gameTab') {
+                // show nothing
+            } else if (tabId === 'withdrawTab') {
+                document.getElementById('withdrawTab').style.display = 'block';
+            } else if (tabId === 'addMoneyTab') {
+                document.getElementById('addMoneyTab').style.display = 'block';
+            }
+        });
+    });
+
+    // ============================================================
+    // SPIN BUTTON & REWARD CLOSE
+    // ============================================================
+    spinBtn.addEventListener('click', performSpin);
+    rewardCloseBtn.addEventListener('click', () => {
+        rewardPopup.classList.remove('show');
+    });
+    rewardPopup.addEventListener('click', (e) => {
+        if (e.target === rewardPopup) {
+            rewardPopup.classList.remove('show');
+        }
+    });
+
+    // ============================================================
+    // AUTO-LOGIN CHECK
+    // ============================================================
+    const session = getSession();
+    if (session && session.username) {
+        const users = getUsers();
+        if (users[session.username]) {
+            if (users[session.username].deviceId === deviceId) {
+                currentUser = session.username;
+                userBalance = users[currentUser].balance || 0;
+                spinCount = users[currentUser].spins || 0;
+                freeSpins = users[currentUser].freeSpins !== undefined ? users[currentUser].freeSpins : 1;
+                godCodeClaimed = users[currentUser].godCodeClaimed || false;
+                enterGame();
+            } else {
+                clearSession();
+            }
+        } else {
+            clearSession();
+        }
+    }
+
+    // Enter key support
+    loginUsername.addEventListener('keypress', (e) => { if (e.key === 'Enter') loginBtn.click(); });
+    loginPassword.addEventListener('keypress', (e) => { if (e.key === 'Enter') loginBtn.click(); });
+
+    console.log('🎰 Spin & Win - Premium White Edition');
+    console.log('👑 Founder: Suraj Kumar');
+    console.log('⚙️ Settings page added');
+    console.log('💰 Wallet page with full options');
+</script>
+</body>
+</html>
